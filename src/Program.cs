@@ -1,13 +1,17 @@
 class Program
 {
-    //string string, string for now. later we will build an object with a func to be called once x
-    //key is searched
-    private static Dictionary<string, string> ValidCommands = new Dictionary<string, string>();
+    //dictionary with a delegate to different commands
+    //unsure what the commands will return so returning a flexible object for now
+    private static Dictionary<string, Func<string, object>> ValidCommands = new Dictionary<string, Func<string, object>>();
 
     public static string ValidateCommand(string command)
     {
-        string returnMessage = $"{command}" + ": command not found";
-        return returnMessage;
+        if(!ValidCommands.ContainsKey(command))
+        {
+            return $"{command}" + ": command not found";   
+        }
+
+        return "Command completed successfully";
     }
 
 
@@ -17,7 +21,7 @@ class Program
     {
         string userInput = String.Empty;
         //Display a prompt
-        while(userInput != "q!")
+        while(userInput != "exit")
         {
             Console.Write("$ ");
             userInput = Console.ReadLine();
