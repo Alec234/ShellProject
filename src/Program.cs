@@ -15,14 +15,20 @@ class Program
 
     static void Main()
     {
-        // TODO: Uncomment the code below to pass the first stage
-        Console.Write("$ ");
         string userInput = String.Empty;
-        userInput = Console.ReadLine();
-        if(userInput == null)
+        //Display a prompt
+        while(userInput != "q!")
         {
-            throw new Exception("User input cannot be null");
+            Console.Write("$ ");
+            userInput = Console.ReadLine();
+            //parse
+            if(userInput == null)
+            {
+                throw new Exception("User input cannot be null");
+            }
+            //evaluate
+            Console.WriteLine(ValidateCommand(userInput));
         }
-        Console.WriteLine(ValidateCommand(userInput));
+
     }
 }
