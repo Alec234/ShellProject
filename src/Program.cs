@@ -20,8 +20,9 @@ class Program
     static void Main()
     {
         string userInput = String.Empty;
+        bool isRunning = true;
         //Display a prompt
-        while(userInput != "exit")
+        while(isRunning)
         {
             Console.Write("$ ");
             userInput = Console.ReadLine();
@@ -29,6 +30,11 @@ class Program
             if(userInput == null)
             {
                 throw new Exception("User input cannot be null");
+            }
+            else if(userInput == "exit")
+            {
+                isRunning = false;
+                break;
             }
             //evaluate
             Console.WriteLine(ValidateCommand(userInput));
