@@ -34,8 +34,14 @@ namespace CodeCrafters.Shell.src
 
         public static int Type(string commandArgs)
         {
-            commandTypeList.TryGetValue(commandArgs, out var result);
-            Console.WriteLine($"{commandArgs} is a shell {result}");
+            if (commandTypeList.TryGetValue(commandArgs.ToLowerInvariant(), out var result))
+            {
+                Console.WriteLine($"{commandArgs} is a shell {result}");
+            }
+            else
+            {
+                Console.WriteLine($"{commandArgs}: not found");
+            }
             return 1;
         }
     }    
