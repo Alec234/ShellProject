@@ -12,7 +12,8 @@ namespace CodeCrafters.Shell.src
         //keep a running list of types as fields to refer to within static methods
         private static Dictionary<string, string> commandTypeList = new Dictionary<string, string>()
         {
-          ["echo"] = "builtin"  
+          ["echo"] = "builtin",
+          ["exit"] = "builtin"
         };
 
         public static int Echo(string commandArgs)
