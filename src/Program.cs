@@ -6,15 +6,17 @@ namespace CodeCrafters.Shell.src
         //unsure what the commands will return so returning a flexible object for now
         private static Dictionary<string, Func<string, int>> ValidCommands = new Dictionary<string, Func<string, int>>();
 
+
         //prefill the dictionary
         public static void Setup()
         {
+            //map commands
             ValidCommands.Add("echo", Commands.Echo);
+            ValidCommands.Add("type", Commands.Type);
         }
 
         public static void ValidateCommand(string command, string commandArgs)
         {
-
             if(!ValidCommands.TryGetValue(command, out var currentFunction))
             {
                 Console.WriteLine($"{command}" + ": command not found");
