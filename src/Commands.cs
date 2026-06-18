@@ -13,7 +13,8 @@ namespace CodeCrafters.Shell.src
         private static Dictionary<string, string> commandTypeList = new Dictionary<string, string>()
         {
           ["echo"] = "builtin",
-          ["exit"] = "builtin"
+          ["exit"] = "builtin",
+          ["type"] = "builtin"
         };
 
         public static int Echo(string commandArgs)
