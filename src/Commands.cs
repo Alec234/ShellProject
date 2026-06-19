@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.Runtime.CompilerServices;
 
 namespace CodeCrafters.Shell.src
 {
@@ -14,7 +15,9 @@ namespace CodeCrafters.Shell.src
         {
           ["echo"] = "builtin",
           ["exit"] = "builtin",
-          ["type"] = "builtin"
+          ["type"] = "builtin",
+          ["test"] = "notbuiltin",
+          
         };
 
         public static int Echo(string commandArgs)
@@ -32,16 +35,42 @@ namespace CodeCrafters.Shell.src
             return 1;
         }
 
+
         public static int Type(string commandArgs)
         {
-            if (commandTypeList.TryGetValue(commandArgs.ToLowerInvariant(), out var result))
+            if (commandTypeList.TryGetValue(commandArgs.ToLowerInvariant(), out var result) && result == "builtin")
             {
-                Console.WriteLine($"{commandArgs} is a shell {result}");
+                Console.WriteLine($"{commandArgs} is a shell builtin");
+                return 0;
             }
-            else
+
+            string? pathValue = Environment.GetEnvironmentVariable("PATH");
+            string[] paths = (pathValue ?? "")
+                .Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries);
+
+            foreach (var path in paths)
             {
-                Console.WriteLine($"{commandArgs}: not found");
+                string searchPath = Path.Combine(path, commandArgs);
+
+                if (!File.Exists(searchPath))
+                {
+                    continue;
+                }
+
+                UnixFileMode mode = File.GetUnixFileMode(searchPath);
+                bool canExecute =
+                    mode.HasFlag(UnixFileMode.UserExecute) ||
+                    mode.HasFlag(UnixFileMode.GroupExecute) ||
+                    mode.HasFlag(UnixFileMode.OtherExecute);
+
+                if (canExecute)
+                {
+                    Console.WriteLine($"{commandArgs} is {searchPath}");
+                    return 0;
+                }
             }
+
+            Console.WriteLine($"{commandArgs}: not found");
             return 1;
         }
     }    
