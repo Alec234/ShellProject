@@ -108,7 +108,7 @@ namespace CodeCrafters.Shell.src
         //Helpers
         public static bool IsExecutable(string filePath)
         {
-            if (File.Exists(filePath))
+            if (!File.Exists(filePath))
             {
                 return false;
             }
