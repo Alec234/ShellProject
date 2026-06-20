@@ -87,6 +87,7 @@ namespace CodeCrafters.Shell.src
                     // 2. Start the process and wait for it to complete
                     using(Process process = Process.Start(startInfo))
                     {
+                        Console.WriteLine("Process started");
                         process.WaitForExit(); // Pauses your C# code until the program closes
                         //return 1 if the process was successful
                         return true;
@@ -107,8 +108,31 @@ namespace CodeCrafters.Shell.src
         //Helpers
         public static bool IsExecutable(string filePath)
         {
-            if (!File.Exists(filePath))
+            if (File.Exists(filePath))
             {
+                return false;
+            }
+            if (OperatingSystem.IsWindows())
+            {
+                string ext = Path.GetExtension(filePath);
+                if (string.IsNullOrEmpty(ext))
+                {
+                    return false;
+                }
+
+                string? pathExtValue = Environment.GetEnvironmentVariable("PATHEXT");
+                string[] pathExts = string.IsNullOrWhiteSpace(pathExtValue)
+                    ? new[] { ".COM", ".EXE", ".BAT", ".CMD" }
+                    : pathExtValue.Split(';', StringSplitOptions.RemoveEmptyEntries);
+
+                foreach (string allowedExt in pathExts)
+                {
+                    if (ext.Equals(allowedExt, StringComparison.OrdinalIgnoreCase))
+                    {
+                        return true;
+                    }
+                }
+
                 return false;
             }
 
@@ -129,11 +153,10 @@ namespace CodeCrafters.Shell.src
 
             foreach (var path in paths)
             {
-                string searchPath = Path.Combine(path, commandArgs);
+                string searchPath = Path.Combine(path, command);
 
                 if (IsExecutable(searchPath))
                 {
-                    Console.WriteLine($"{commandArgs} is {searchPath}");
                     return searchPath;
                 }
             }
