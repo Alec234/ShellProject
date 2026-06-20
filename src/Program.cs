@@ -17,15 +17,25 @@ namespace CodeCrafters.Shell.src
 
         public static void ValidateCommand(string command, string commandArgs)
         {
-            if(!ValidCommands.TryGetValue(command, out var currentFunction))
+            // 1) Builtins
+            if (ValidCommands.TryGetValue(command, out var validCommand))
             {
-                Console.WriteLine($"{command}" + ": command not found");
+                validCommand(commandArgs);
                 return;
             }
-    
-            currentFunction(commandArgs);
 
-            //Console.WriteLine("Command completed successfully");
+            // 2) External command (file name or path)
+            //string? executablePath = Commands.IsExecutable(command);
+            //determine if the command has a path attached to it.
+            //otherwise search the current directory
+
+            if(Commands.ExecuteProgram(command, commandArgs))
+            {
+                return;
+            }
+
+            // 3) Not found
+            Console.WriteLine($"{command}: command not found");
         }
 
 

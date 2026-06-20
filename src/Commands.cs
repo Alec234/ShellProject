@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
+using System.Diagnostics;
 
 namespace CodeCrafters.Shell.src
 {
@@ -52,18 +53,7 @@ namespace CodeCrafters.Shell.src
             {
                 string searchPath = Path.Combine(path, commandArgs);
 
-                if (!File.Exists(searchPath))
-                {
-                    continue;
-                }
-
-                UnixFileMode mode = File.GetUnixFileMode(searchPath);
-                bool canExecute =
-                    mode.HasFlag(UnixFileMode.UserExecute) ||
-                    mode.HasFlag(UnixFileMode.GroupExecute) ||
-                    mode.HasFlag(UnixFileMode.OtherExecute);
-
-                if (canExecute)
+                if (IsExecutable(searchPath))
                 {
                     Console.WriteLine($"{commandArgs} is {searchPath}");
                     return 0;
@@ -73,5 +63,84 @@ namespace CodeCrafters.Shell.src
             Console.WriteLine($"{commandArgs}: not found");
             return 1;
         }
+
+        public static bool ExecuteProgram(string command, string commandArgs)
+        {
+            try
+            {
+                //make sure the executable exists in PATH
+                string path = SearchPATH(command, commandArgs);
+                //if the command file has execute permissions, execute.
+                //otherwise write out to user
+                if(IsExecutable(path))
+                {
+                    // 1. Configure the program setup
+                    //going to assume the command also includes the file extension
+                    ProcessStartInfo startInfo = new ProcessStartInfo
+                    {
+                        FileName = command,                 // The program path or name
+                        Arguments = commandArgs,  // Command line parameters
+                        CreateNoWindow = true,                // Hide the console window
+                        UseShellExecute = false               // Required to redirect outputs
+                    };
+
+                    // 2. Start the process and wait for it to complete
+                    using(Process process = Process.Start(startInfo))
+                    {
+                        process.WaitForExit(); // Pauses your C# code until the program closes
+                        //return 1 if the process was successful
+                        return true;
+                    }
+                }
+                return false;
+            }
+            catch(Exception ex)
+            {
+                Console.WriteLine(ex.ToString());
+                return false;
+            }
+
+        }
+
+
+#region helpers
+        //Helpers
+        public static bool IsExecutable(string filePath)
+        {
+            if (!File.Exists(filePath))
+            {
+                return false;
+            }
+
+            UnixFileMode mode = File.GetUnixFileMode(filePath);
+
+            if (mode.HasFlag(UnixFileMode.UserExecute)) return true;
+            if (mode.HasFlag(UnixFileMode.GroupExecute)) return true;
+            if (mode.HasFlag(UnixFileMode.OtherExecute)) return true;
+
+            return false;
+        }
+
+        public static string SearchPATH(string command, string commandArgs)
+        {
+            string? pathValue = Environment.GetEnvironmentVariable("PATH");
+            string[] paths = (pathValue ?? "")
+                .Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries);
+
+            foreach (var path in paths)
+            {
+                string searchPath = Path.Combine(path, commandArgs);
+
+                if (IsExecutable(searchPath))
+                {
+                    Console.WriteLine($"{commandArgs} is {searchPath}");
+                    return searchPath;
+                }
+            }
+            //return empty string if file not found in PATH
+            return "";
+        }
+#endregion
+
     }    
 }
