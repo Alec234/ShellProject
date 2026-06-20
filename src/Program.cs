@@ -13,6 +13,7 @@ namespace CodeCrafters.Shell.src
             //map commands
             ValidCommands.Add("echo", Commands.Echo);
             ValidCommands.Add("type", Commands.Type);
+            ValidCommands.Add("pwd", Commands.Pwd);
         }
 
         public static void ValidateCommand(string command, string commandArgs)

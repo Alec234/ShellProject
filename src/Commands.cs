@@ -18,6 +18,7 @@ namespace CodeCrafters.Shell.src
           ["exit"] = "builtin",
           ["type"] = "builtin",
           ["test"] = "notbuiltin",
+          ["pwd"] = "builtin"
           
         };
 
@@ -35,7 +36,6 @@ namespace CodeCrafters.Shell.src
             Console.WriteLine(commandArgs);
             return 1;
         }
-
 
         public static int Type(string commandArgs)
         {
@@ -118,6 +118,12 @@ namespace CodeCrafters.Shell.src
 
         }
 
+        public static int Pwd(string s)
+        {
+            string currentPath = Directory.GetCurrentDirectory();
+            Console.WriteLine(currentPath);
+            return 1;
+        }
 
 #region helpers
         //Helpers
