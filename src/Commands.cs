@@ -137,12 +137,13 @@ namespace CodeCrafters.Shell.src
             }
             else
             {
-                targetPath = Path.Combine(Directory.GetCurrentDirectory(), commandArgs);
+            targetPath = Path.Combine(Directory.GetCurrentDirectory(), commandArgs);
             }
 
             targetPath = Path.GetFullPath(targetPath);
-                if (!Directory.Exists(targetPath))
+            if (!Directory.Exists(targetPath))
             {
+                Console.WriteLine($"cd: {targetPath}: No such file or directory");
                 return -1;
             }
 
