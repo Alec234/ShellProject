@@ -78,19 +78,34 @@ namespace CodeCrafters.Shell.src
                     //going to assume the command also includes the file extension
                     ProcessStartInfo startInfo = new ProcessStartInfo
                     {
-                        FileName = path,                 // The program path or name
-                        Arguments = commandArgs,  // Command line parameters
-                        CreateNoWindow = true,                // Hide the console window
-                        UseShellExecute = false               // Required to redirect outputs
+                        FileName = path,
+                        Arguments = commandArgs,
+                        UseShellExecute = false,
+                        RedirectStandardOutput = true,
+                        RedirectStandardError = true,
+                        CreateNoWindow = true
                     };
 
                     // 2. Start the process and wait for it to complete
                     using(Process process = Process.Start(startInfo))
                     {
-                        Console.WriteLine("Process started");
+
+                        string stdout = process.StandardOutput.ReadToEnd();
+                        string stderr = process.StandardError.ReadToEnd();
+
                         process.WaitForExit(); // Pauses your C# code until the program closes
                         //return 1 if the process was successful
-                        return true;
+                        if (!string.IsNullOrEmpty(stdout))
+                        {
+                            Console.Write(stdout);
+                        }
+
+                        if (!string.IsNullOrEmpty(stderr))
+                        {
+                            Console.Error.Write(stderr);
+                        }
+
+                        return process.ExitCode == 0;
                     }
                 }
                 return false;
