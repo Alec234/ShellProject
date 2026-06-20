@@ -130,10 +130,7 @@ namespace CodeCrafters.Shell.src
             string targetPath = string.Empty;
             if(Path.IsPathRooted(commandArgs))
             {
-                if(Directory.Exists(commandArgs))
-                {
-                    targetPath = commandArgs;  
-                }
+                targetPath = commandArgs;  
             }
             else
             {
