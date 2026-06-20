@@ -78,7 +78,7 @@ namespace CodeCrafters.Shell.src
                     //going to assume the command also includes the file extension
                     ProcessStartInfo startInfo = new ProcessStartInfo
                     {
-                        FileName = command,                 // The program path or name
+                        FileName = path,                 // The program path or name
                         Arguments = commandArgs,  // Command line parameters
                         CreateNoWindow = true,                // Hide the console window
                         UseShellExecute = false               // Required to redirect outputs
