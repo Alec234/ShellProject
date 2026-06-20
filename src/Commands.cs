@@ -127,14 +127,22 @@ namespace CodeCrafters.Shell.src
 
         public static int Cd(string command, string commandArgs)
         {
-            string targetPath = string.Empty;
+            string targetPath;
             if(Path.IsPathRooted(commandArgs))
             {
                 targetPath = commandArgs;  
             }
             else
             {
-            targetPath = Path.Combine(Directory.GetCurrentDirectory(), commandArgs);
+                if(commandArgs.Contains('~'))
+                {
+                    string homePath = Environment.GetEnvironmentVariable("HOME");
+                    targetPath = commandArgs.Replace("~", homePath);
+                }
+                else
+                {
+                    targetPath = Path.Combine(Directory.GetCurrentDirectory(), commandArgs);   
+                }
             }
 
             targetPath = Path.GetFullPath(targetPath);
