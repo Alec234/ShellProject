@@ -2,33 +2,47 @@ namespace CodeCrafters.Shell.src
 {
     class Program
     {
-        //dictionary with a delegate to different commands
-        //unsure what the commands will return so returning a flexible object for now
-        private static Dictionary<string, Func<string, int>> ValidCommands = new Dictionary<string, Func<string, int>>();
+        private static List<string> ValidCommandList = new List<string>();
 
 
         //prefill the dictionary
         public static void Setup()
         {
             //map commands
-            ValidCommands.Add("echo", Commands.Echo);
-            ValidCommands.Add("type", Commands.Type);
-            ValidCommands.Add("pwd", Commands.Pwd);
+            ValidCommandList.Add("echo");
+            ValidCommandList.Add("type");
+            ValidCommandList.Add("pwd");
+            ValidCommandList.Add("cd");
+        }
+
+        public static void RunCommand(string command, string commandArgs)
+        {
+            switch (command)
+            {
+                case "echo":
+                    Commands.Echo(commandArgs);
+                    break;
+                case "type":
+                    Commands.Type(commandArgs);
+                    break;
+                case "pwd":
+                    Commands.Pwd("");
+                    break;
+                case "cd":
+                    Commands.Cd(command, commandArgs);
+                    break;
+                default:
+                    break;
+            }
         }
 
         public static void ValidateCommand(string command, string commandArgs)
         {
-            // 1) Builtins
-            if (ValidCommands.TryGetValue(command, out var validCommand))
+            if(ValidCommandList.Contains(command))
             {
-                validCommand(commandArgs);
+                RunCommand(command, commandArgs);
                 return;
             }
-
-            // 2) External command (file name or path)
-            //string? executablePath = Commands.IsExecutable(command);
-            //determine if the command has a path attached to it.
-            //otherwise search the current directory
 
             if(Commands.ExecuteProgram(command, commandArgs))
             {

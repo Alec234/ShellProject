@@ -125,6 +125,31 @@ namespace CodeCrafters.Shell.src
             return 1;
         }
 
+        public static int Cd(string command, string commandArgs)
+        {
+            string targetPath = string.Empty;
+            if(Path.IsPathRooted(commandArgs))
+            {
+                if(Directory.Exists(commandArgs))
+                {
+                    targetPath = commandArgs;  
+                }
+            }
+            else
+            {
+                targetPath = Path.Combine(Directory.GetCurrentDirectory(), commandArgs);
+            }
+
+            targetPath = Path.GetFullPath(targetPath);
+                if (!Directory.Exists(targetPath))
+            {
+                return -1;
+            }
+
+            Directory.SetCurrentDirectory(targetPath);
+            return 0;
+        }
+
 #region helpers
         //Helpers
         public static bool IsExecutable(string filePath)
