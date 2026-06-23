@@ -17,36 +17,39 @@ namespace CodeCrafters.Shell.src
             ValidCommandList.Add("cd");
         }
 
-        public static void RunCommand(string command, string commandArgs)
+        public static void RunCommand(string command, List<string> commandArgs)
         {
+
+            var joined = string.Join(" ", commandArgs); 
+            
             switch (command)
             {
                 case "echo":
-                    Commands.Echo(commandArgs);
+                    Commands.Echo(joined);
                     break;
                 case "type":
-                    Commands.Type(commandArgs);
+                    Commands.Type(joined);
                     break;
                 case "pwd":
                     Commands.Pwd("");
                     break;
                 case "cd":
-                    Commands.Cd(commandArgs);
+                    Commands.Cd(joined);
                     break;
                 default:
                     break;
             }
         }
 
-        public static void ValidateCommand(string command, string commandArgs)
+        public static void ValidateCommand(string command, List<string> args)
         {
             if(ValidCommandList.Contains(command))
             {
-                RunCommand(command, commandArgs);
+                RunCommand(command, args);
                 return;
             }
 
-            if(Commands.ExecuteProgram(command, commandArgs))
+            if(Commands.ExecuteProgram(command, args))
             {
                 return;
             }
@@ -54,9 +57,7 @@ namespace CodeCrafters.Shell.src
             // 3) Not found
             Console.WriteLine($"{command}: command not found");
         }
-        //Assumptions:
-        //assume we have already seperated the command from the args
-        //assume we already validated that the input contains quotes
+
         public static List<string> HasQuotes(string commandArgs)
         {
             //cases:
@@ -131,7 +132,10 @@ namespace CodeCrafters.Shell.src
                 List<string> parsedInput = HasQuotes(userInput);
 
                 //evaluate
-                ValidateCommand(parsedInput[0], parsedInput.Count > 1 ? string.Join(" ", parsedInput.Skip(1)) : "");
+                var tokens = HasQuotes(userInput);
+                var command = tokens[0];
+                var args = tokens.Skip(1).ToList();
+                ValidateCommand(command, args);
             }
 
         }

@@ -30,7 +30,7 @@ namespace CodeCrafters.Shell.src
                 Console.WriteLine("Echo requires additional inputs");
                 return 1;
             }
-            
+
             Console.WriteLine(commandArgs);
             return 1;
         }
@@ -62,12 +62,12 @@ namespace CodeCrafters.Shell.src
             return 1;
         }
 
-        public static bool ExecuteProgram(string command, string commandArgs)
+        public static bool ExecuteProgram(string command, List<string> commandArgs)
         {
             try
             {
                 //make sure the executable exists in PATH
-                string path = SearchPATH(command, commandArgs);
+                string path = SearchPATH(command);
                 //if the command file has execute permissions, execute.
                 //otherwise write out to user
                 if(IsExecutable(path))
@@ -77,12 +77,17 @@ namespace CodeCrafters.Shell.src
                     ProcessStartInfo startInfo = new ProcessStartInfo
                     {
                         FileName = command,
-                        Arguments = commandArgs,
                         UseShellExecute = false,
                         RedirectStandardOutput = true,
                         RedirectStandardError = true,
                         CreateNoWindow = true
                     };
+
+                    foreach(var i in commandArgs)
+                    {
+                        startInfo.ArgumentList.Add(i);
+                    }
+
 
                     // 2. Start the process and wait for it to complete
                     using(Process process = Process.Start(startInfo))
@@ -195,7 +200,7 @@ namespace CodeCrafters.Shell.src
             return false;
         }
 
-        public static string SearchPATH(string command, string commandArgs)
+        public static string SearchPATH(string command)
         {
             string? pathValue = Environment.GetEnvironmentVariable("PATH");
             string[] paths = (pathValue ?? "")
