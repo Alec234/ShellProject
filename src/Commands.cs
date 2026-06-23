@@ -18,21 +18,19 @@ namespace CodeCrafters.Shell.src
           ["exit"] = "builtin",
           ["type"] = "builtin",
           ["test"] = "notbuiltin",
-          ["pwd"] = "builtin"
-          
+          ["pwd"] = "builtin",
+          ["cd"] = "builtin"
         };
 
         public static int Echo(string commandArgs)
         {
             //error handling in case the user does not provide input after 'echo'
-            if(commandArgs.IndexOf(" ") == -1)
+            if(string.IsNullOrEmpty(commandArgs))
             {
                 Console.WriteLine("Echo requires additional inputs");
                 return 1;
             }
-            //here want to repeat everything after 'Echo'
-            //slice off 'echo'
-            string returnString = commandArgs[0..3].TrimStart();
+            
             Console.WriteLine(commandArgs);
             return 1;
         }
@@ -125,7 +123,7 @@ namespace CodeCrafters.Shell.src
             return 1;
         }
 
-        public static int Cd(string command, string commandArgs)
+        public static int Cd(string commandArgs)
         {
             string targetPath;
             if(Path.IsPathRooted(commandArgs))
@@ -134,7 +132,7 @@ namespace CodeCrafters.Shell.src
             }
             else
             {
-                if(commandArgs.Contains('~'))
+                if(commandArgs.Contains('~') && !commandArgs.Contains('\''))
                 {
                     string homePath = Environment.GetEnvironmentVariable("HOME");
                     targetPath = commandArgs.Replace("~", homePath);

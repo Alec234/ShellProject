@@ -1,3 +1,5 @@
+using System.Text;
+
 namespace CodeCrafters.Shell.src
 {
     class Program
@@ -29,7 +31,7 @@ namespace CodeCrafters.Shell.src
                     Commands.Pwd("");
                     break;
                 case "cd":
-                    Commands.Cd(command, commandArgs);
+                    Commands.Cd(commandArgs);
                     break;
                 default:
                     break;
@@ -52,9 +54,53 @@ namespace CodeCrafters.Shell.src
             // 3) Not found
             Console.WriteLine($"{command}: command not found");
         }
+        //Assumptions:
+        //assume we have already seperated the command from the args
+        //assume we already validated that the input contains quotes
+        public static List<string> HasQuotes(string commandArgs)
+        {
+            //cases:
+            //spaces preserved within quotes
+            //adjacent quoted strings are concatenated
+            //empty quotes are ignored
+            char[] commandArray = commandArgs.ToCharArray();
+            List<string> commandArgList = new List<string>();
+            StringBuilder sb = new StringBuilder();
+            //state holders
+            bool inSingleQuote = false;
+            bool inDoubleQuote = false;
+            //perform state behaviors. remove all quotes at the end
+            for(int i = 0; i < commandArray.Length;i++)
+            {
+                if(commandArray[i] == '\'' && inDoubleQuote == false)
+                {
+                    //if we are not in a fucking singlequote state, enter it. Otherwise leave the fucking state
+                    inSingleQuote = inSingleQuote ? false : true;
+                }
+                else if (commandArray[i] == '\"' && inSingleQuote == false)
+                {
+                    //if we see a double quote and are not in singleQuote state, then begin double Quote state
+                    inDoubleQuote = inDoubleQuote ? false : true;
+                }
+                else if (commandArray[i] == ' ' && inSingleQuote == false && inDoubleQuote == false)
+                {
+                    commandArgList.Add(sb.ToString());
+                    sb.Clear();
+                }
+                else
+                {
+                    sb.Append(commandArray[i]);   
+                }
+            }
+            
+            if(sb.Length > 0)
+            {
+                commandArgList.Add(sb.ToString());
+                sb.Clear();
+            }
 
-
-
+            return commandArgList;
+        }
 
         static void Main()
         {
@@ -69,7 +115,8 @@ namespace CodeCrafters.Shell.src
                 //parse
                 if(userInput == null)
                 {
-                    throw new Exception("User input cannot be null");
+                    continue;
+                    //throw new Exception("User input cannot be null");
                 }
                 else if(userInput == "exit")
                 {
@@ -78,26 +125,10 @@ namespace CodeCrafters.Shell.src
                 }
 
                 //split the command and the args
+                List<string> parsedInput = HasQuotes(userInput);
 
-                //find the first space
-                int firstSpace = userInput.IndexOf(' ');
-
-                string commandName;
-                string argumentText;
-
-                if (firstSpace == -1)
-                {
-                    commandName = userInput;
-                    argumentText = "";
-                }
-                else
-                {
-                    commandName = userInput[..firstSpace];
-                    argumentText = userInput[(firstSpace + 1)..];
-                }
-                //end copilot code
                 //evaluate
-                ValidateCommand(commandName, argumentText);
+                ValidateCommand(parsedInput[0], parsedInput.Count > 1 ? string.Join(" ", parsedInput.Skip(1)) : "");
             }
 
         }
