@@ -74,7 +74,7 @@ namespace CodeCrafters.Shell.src
             {
                 if(commandArray[i] == '\'' && inDoubleQuote == false)
                 {
-                    //if we are not in a fucking singlequote state, enter it. Otherwise leave the fucking state
+                    //if we are not in a singlequote state, enter it. Otherwise leave the state
                     inSingleQuote = inSingleQuote ? false : true;
                 }
                 else if (commandArray[i] == '\"' && inSingleQuote == false)
@@ -84,8 +84,11 @@ namespace CodeCrafters.Shell.src
                 }
                 else if (commandArray[i] == ' ' && inSingleQuote == false && inDoubleQuote == false)
                 {
-                    commandArgList.Add(sb.ToString());
-                    sb.Clear();
+                    if(sb.Length > 0)
+                    {
+                        commandArgList.Add(sb.ToString());
+                        sb.Clear();
+                    }
                 }
                 else
                 {
