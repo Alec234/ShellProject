@@ -5,6 +5,12 @@ namespace CodeCrafters.Shell.src
     class Program
     {
         private static List<string> ValidCommandList = new List<string>();
+        private enum ParserState
+        {
+            Normal,
+            SingleQuotes,
+            DoubleQuotes
+        }
 
 
         //prefill the dictionary
@@ -65,50 +71,87 @@ namespace CodeCrafters.Shell.src
             //adjacent quoted strings are concatenated
             //empty quotes are ignored
             char[] commandArray = commandArgs.ToCharArray();
+            char[] specialCharacters = new char[7] {'\'', '\"', '$', '*', '?', ' ', ';'};
             List<string> commandArgList = new List<string>();
             StringBuilder sb = new StringBuilder();
-            //state holders
-            bool inSingleQuote = false;
-            bool inDoubleQuote = false;
-            //perform state behaviors. remove all quotes at the end
-            for(int i = 0; i < commandArray.Length;i++)
+
+            ParserState state = ParserState.Normal;
+
+            void FlushToken()
             {
-                if(commandArray[i] == '\'' && inDoubleQuote == false)
+                if (sb.Length > 0)
                 {
-                    //if we are not in a singlequote state, enter it. Otherwise leave the state
-                    inSingleQuote = inSingleQuote ? false : true;
+                    commandArgList.Add(sb.ToString());
+                    sb.Clear();
                 }
-                else if (commandArray[i] == '\"' && inSingleQuote == false)
-                {
-                    //if we see a double quote and are not in singleQuote state, then begin double Quote state
-                    inDoubleQuote = inDoubleQuote ? false : true;
-                }
-                else if (commandArray[i] == ' ' && inSingleQuote == false && inDoubleQuote == false)
-                {
-                    if(sb.Length > 0)
-                    {
-                        commandArgList.Add(sb.ToString());
-                        sb.Clear();
-                    }
-                }
-                else
-                {
-                    sb.Append(commandArray[i]);   
-                }
-            }
-            
-            if(sb.Length > 0)
-            {
-                commandArgList.Add(sb.ToString());
-                sb.Clear();
             }
 
+            //perform state behaviors. remove all quotes at the end
+            for (int i = 0; i < commandArray.Length; i++)
+            {
+                char current = commandArray[i];
+
+                if(current == '\\')
+                {
+                    //if we see a \ thenb we need to reach to the next character and handle it
+                    var futureElement = commandArray[i+1];
+                    sb.Append(futureElement);
+                    i++;
+                    continue;
+                }
+
+                switch (state)
+                {
+                    case ParserState.Normal:
+                        if (current == '\'')
+                        {
+                            state = ParserState.SingleQuotes;
+                        }
+                        else if (current == '\"')
+                        {
+                            state = ParserState.DoubleQuotes;
+                        }
+                        else if (current == ' ')
+                        {
+                            FlushToken();
+                        }
+                        else
+                        {
+                            sb.Append(current);
+                        }
+                        break;
+
+                    case ParserState.SingleQuotes:
+                        if (current == '\'')
+                        {
+                            state = ParserState.Normal;
+                        }
+                        else
+                        {
+                            sb.Append(current);
+                        }
+                        break;
+
+                    case ParserState.DoubleQuotes:
+                        if (current == '"')
+                        {
+                            state = ParserState.Normal;
+                        }
+                        else
+                        {
+                            sb.Append(current);
+                        }
+                        break;
+                }
+            }
+
+            FlushToken();
             return commandArgList;
         }
 
         static void Main()
         {
-            string userInput = String.Empty;
+            string? userInput = String.Empty;
             bool isRunning = true;
             Setup();
             //Display a prompt
@@ -128,11 +171,13 @@ namespace CodeCrafters.Shell.src
                     break;
                 }
 
-                //split the command and the args
-                List<string> parsedInput = HasQuotes(userInput);
-
                 //evaluate
                 var tokens = HasQuotes(userInput);
+                if(tokens.Count == 0)
+                {
+                    continue;
+                }
+
                 var command = tokens[0];
                 var args = tokens.Skip(1).ToList();
                 ValidateCommand(command, args);
