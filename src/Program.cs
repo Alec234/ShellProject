@@ -71,7 +71,6 @@ namespace CodeCrafters.Shell.src
             //adjacent quoted strings are concatenated
             //empty quotes are ignored
             char[] commandArray = commandArgs.ToCharArray();
-            char[] specialCharacters = new char[7] {'\'', '\"', '$', '*', '?', ' ', ';'};
             List<string> commandArgList = new List<string>();
             StringBuilder sb = new StringBuilder();
 
@@ -91,7 +90,7 @@ namespace CodeCrafters.Shell.src
             {
                 char current = commandArray[i];
 
-                if(current == '\\')
+                if(current == '\\' && state == ParserState.Normal)
                 {
                     //if we see a \ thenb we need to reach to the next character and handle it
                     var futureElement = commandArray[i+1];
