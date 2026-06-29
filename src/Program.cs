@@ -55,8 +55,8 @@ namespace CodeCrafters.Shell.src
                     //substring can contain a path or if it doesnt, we would create/modify the file
                     //in our current directory
                     int index = joined.IndexOf('>');
-                    string preOperator = joined.Substring(0, index);
-                    string postOperator = joined.Substring(index);
+                    string preOperator = joined.Substring(0, index - 1);
+                    string postOperator = joined.Substring(index + 1);
 
                     File.WriteAllText(postOperator, preOperator);
                 }
