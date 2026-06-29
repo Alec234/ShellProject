@@ -14,33 +14,33 @@ namespace CodeCrafters.Shell.src
         //keep a running list of types as fields to refer to within static methods
         private static Dictionary<string, string> commandTypeList = new Dictionary<string, string>()
         {
-          ["echo"] = "builtin",
-          ["exit"] = "builtin",
-          ["type"] = "builtin",
-          ["test"] = "notbuiltin",
-          ["pwd"] = "builtin",
-          ["cd"] = "builtin"
+            ["echo"] = "builtin",
+            ["exit"] = "builtin",
+            ["type"] = "builtin",
+            ["test"] = "notbuiltin",
+            ["pwd"] = "builtin",
+            ["cd"] = "builtin"
         };
 
-        public static int Echo(string commandArgs)
+        public static string Echo(string commandArgs)
         {
             //error handling in case the user does not provide input after 'echo'
-            if(string.IsNullOrEmpty(commandArgs))
+            if (string.IsNullOrEmpty(commandArgs))
             {
-                Console.WriteLine("Echo requires additional inputs");
-                return 1;
+                //Console.WriteLine("Echo requires additional inputs");
+                return "Echo requires additional inputs";
             }
 
-            Console.WriteLine(commandArgs);
-            return 1;
+            //Console.WriteLine(commandArgs);
+            return commandArgs;
         }
 
-        public static int Type(string commandArgs)
+        public static string Type(string commandArgs)
         {
             if (commandTypeList.TryGetValue(commandArgs.ToLowerInvariant(), out var result) && result == "builtin")
             {
-                Console.WriteLine($"{commandArgs} is a shell builtin");
-                return 0;
+                //Console.WriteLine($"{commandArgs} is a shell builtin");
+                return $"{commandArgs} is a shell builtin";
             }
 
             string? pathValue = Environment.GetEnvironmentVariable("PATH");
@@ -54,12 +54,12 @@ namespace CodeCrafters.Shell.src
                 if (IsExecutable(searchPath))
                 {
                     Console.WriteLine($"{commandArgs} is {searchPath}");
-                    return 0;
+                    return $"{commandArgs} is {searchPath}";
                 }
             }
 
             Console.WriteLine($"{commandArgs}: not found");
-            return 1;
+            return $"{commandArgs}: not found";
         }
 
         public static bool ExecuteProgram(string command, List<string> commandArgs)
@@ -70,7 +70,7 @@ namespace CodeCrafters.Shell.src
                 string path = SearchPATH(command);
                 //if the command file has execute permissions, execute.
                 //otherwise write out to user
-                if(IsExecutable(path))
+                if (IsExecutable(path))
                 {
                     // 1. Configure the program setup
                     //going to assume the command also includes the file extension
@@ -83,14 +83,14 @@ namespace CodeCrafters.Shell.src
                         CreateNoWindow = true
                     };
 
-                    foreach(var i in commandArgs)
+                    foreach (var i in commandArgs)
                     {
                         startInfo.ArgumentList.Add(i);
                     }
 
 
                     // 2. Start the process and wait for it to complete
-                    using(Process process = Process.Start(startInfo))
+                    using (Process process = Process.Start(startInfo))
                     {
 
                         string stdout = process.StandardOutput.ReadToEnd();
@@ -113,7 +113,7 @@ namespace CodeCrafters.Shell.src
                 }
                 return false;
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
                 Console.WriteLine(ex.ToString());
                 return false;
@@ -121,47 +121,47 @@ namespace CodeCrafters.Shell.src
 
         }
 
-        public static int Pwd(string s)
+        public static string Pwd()
         {
-            string currentPath = Directory.GetCurrentDirectory();
-            Console.WriteLine(currentPath);
-            return 1;
+            //string currentPath = Directory.GetCurrentDirectory();
+            //Console.WriteLine(currentPath);
+            return Directory.GetCurrentDirectory();
         }
 
-        public static int Cd(string commandArgs)
+        public static string Cd(string commandArgs)
         {
             string targetPath;
-            if(Path.IsPathRooted(commandArgs))
+            if (Path.IsPathRooted(commandArgs))
             {
-                targetPath = commandArgs;  
+                targetPath = commandArgs;
             }
             else
             {
-                if(commandArgs.Contains('~') && !commandArgs.Contains('\''))
+                if (commandArgs.Contains('~') && !commandArgs.Contains('\''))
                 {
                     string homePath = Environment.GetEnvironmentVariable("HOME");
                     targetPath = commandArgs.Replace("~", homePath);
                 }
                 else
                 {
-                    targetPath = Path.Combine(Directory.GetCurrentDirectory(), commandArgs);   
+                    targetPath = Path.Combine(Directory.GetCurrentDirectory(), commandArgs);
                 }
             }
 
             targetPath = Path.GetFullPath(targetPath);
             if (!Directory.Exists(targetPath))
             {
-                Console.WriteLine($"cd: {targetPath}: No such file or directory");
-                return -1;
+                //Console.WriteLine($"cd: {targetPath}: No such file or directory");
+                return $"cd: {targetPath}: No such file or directory";
             }
 
             Directory.SetCurrentDirectory(targetPath);
-            return 0;
+            return "";
         }
 
-#region helpers
+        #region helpers
         //Helpers
-        public static bool IsExecutable(string filePath)
+        private static bool IsExecutable(string filePath)
         {
             if (!File.Exists(filePath))
             {
@@ -200,7 +200,7 @@ namespace CodeCrafters.Shell.src
             return false;
         }
 
-        public static string SearchPATH(string command)
+        private static string SearchPATH(string command)
         {
             string? pathValue = Environment.GetEnvironmentVariable("PATH");
             string[] paths = (pathValue ?? "")
@@ -218,7 +218,7 @@ namespace CodeCrafters.Shell.src
             //return empty string if file not found in PATH
             return "";
         }
-#endregion
+        #endregion
 
-    }    
+    }
 }

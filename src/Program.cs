@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Text;
 
 namespace CodeCrafters.Shell.src
@@ -25,25 +26,50 @@ namespace CodeCrafters.Shell.src
 
         public static void RunCommand(string command, List<string> commandArgs)
         {
-
-            var joined = string.Join(" ", commandArgs);
-
-            switch (command)
+            try
             {
-                case "echo":
-                    Commands.Echo(joined);
-                    break;
-                case "type":
-                    Commands.Type(joined);
-                    break;
-                case "pwd":
-                    Commands.Pwd("");
-                    break;
-                case "cd":
-                    Commands.Cd(joined);
-                    break;
-                default:
-                    break;
+                var joined = string.Join(" ", commandArgs);
+                string returnedMessage = "";
+
+                switch (command)
+                {
+                    case "echo":
+                        returnedMessage = Commands.Echo(joined);
+                        break;
+                    case "type":
+                        returnedMessage = Commands.Type(joined);
+                        break;
+                    case "pwd":
+                        returnedMessage = Commands.Pwd();
+                        break;
+                    case "cd":
+                        returnedMessage = Commands.Cd(joined);
+                        break;
+                    default:
+                        break;
+                }
+
+                if (joined.Contains('>') || joined.Contains("1>"))
+                {
+                    //parse and send to a file
+                    //substring can contain a path or if it doesnt, we would create/modify the file
+                    //in our current directory
+                    int index = joined.IndexOf('>');
+                    string preOperator = joined.Substring(0, index);
+                    string postOperator = joined.Substring(index);
+
+                    File.WriteAllText(postOperator, preOperator);
+                }
+
+                if (!string.IsNullOrEmpty(returnedMessage))
+                {
+                    Console.WriteLine(returnedMessage);
+                }
+
+            }
+            catch (Exception ex)
+            {
+                Console.Error.WriteLineAsync(ex.ToString());
             }
         }
 
@@ -149,6 +175,15 @@ namespace CodeCrafters.Shell.src
             return commandArgList;
         }
 
+        //stdout can only be triggered through the echo command and the cat command
+        public static void ArgumentScanner(string parsedArgs)
+        {
+            if (parsedArgs.Contains('>'))
+            {
+                string joined = "I am a joined statement 1>";
+                int index = joined.IndexOf("1>");
+            }
+        }
         static void Main()
         {
             string? userInput = String.Empty;
