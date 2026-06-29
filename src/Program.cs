@@ -26,8 +26,8 @@ namespace CodeCrafters.Shell.src
         public static void RunCommand(string command, List<string> commandArgs)
         {
 
-            var joined = string.Join(" ", commandArgs); 
-            
+            var joined = string.Join(" ", commandArgs);
+
             switch (command)
             {
                 case "echo":
@@ -49,13 +49,13 @@ namespace CodeCrafters.Shell.src
 
         public static void ValidateCommand(string command, List<string> args)
         {
-            if(ValidCommandList.Contains(command))
+            if (ValidCommandList.Contains(command))
             {
                 RunCommand(command, args);
                 return;
             }
 
-            if(Commands.ExecuteProgram(command, args))
+            if (Commands.ExecuteProgram(command, args))
             {
                 return;
             }
@@ -90,10 +90,11 @@ namespace CodeCrafters.Shell.src
             {
                 char current = commandArray[i];
 
-                if(current == '\\' && state == ParserState.Normal)
+                if (current == '\\' && (state == ParserState.Normal || state == ParserState.DoubleQuotes))
                 {
                     //if we see a \ thenb we need to reach to the next character and handle it
-                    var futureElement = commandArray[i+1];
+                    var futureElement = commandArray[i + 1];
+                    //handle the case where we are escaping another backslash
                     sb.Append(futureElement);
                     i++;
                     continue;
@@ -154,17 +155,17 @@ namespace CodeCrafters.Shell.src
             bool isRunning = true;
             Setup();
             //Display a prompt
-            while(isRunning)
+            while (isRunning)
             {
                 Console.Write("$ ");
                 userInput = Console.ReadLine();
                 //parse
-                if(userInput == null)
+                if (userInput == null)
                 {
                     continue;
                     //throw new Exception("User input cannot be null");
                 }
-                else if(userInput == "exit")
+                else if (userInput == "exit")
                 {
                     isRunning = false;
                     break;
@@ -172,7 +173,7 @@ namespace CodeCrafters.Shell.src
 
                 //evaluate
                 var tokens = HasQuotes(userInput);
-                if(tokens.Count == 0)
+                if (tokens.Count == 0)
                 {
                     continue;
                 }
