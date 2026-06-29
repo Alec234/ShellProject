@@ -69,7 +69,7 @@ namespace CodeCrafters.Shell.src
             }
             catch (Exception ex)
             {
-                Console.Error.WriteLineAsync(ex.ToString());
+                Console.Error.WriteLine(ex.ToString());
             }
         }
 
