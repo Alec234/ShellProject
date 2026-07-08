@@ -28,7 +28,11 @@ namespace CodeCrafters.Shell.src
         {
             try
             {
-                var joined = string.Join(" ", commandArgs);
+                var redirectedArgs = new List<string>(commandArgs);
+                string? stdoutRedirectPath = null;
+                ParseStdoutRedirection(redirectedArgs, out stdoutRedirectPath);
+
+                var joined = string.Join(" ", redirectedArgs);
                 string returnedMessage = "";
 
                 switch (command)
@@ -49,23 +53,18 @@ namespace CodeCrafters.Shell.src
                         break;
                 }
 
-                if (joined.Contains('>') || joined.Contains("1>"))
+                if (string.IsNullOrEmpty(returnedMessage))
                 {
-                    //parse and send to a file
-                    //substring can contain a path or if it doesnt, we would create/modify the file
-                    //in our current directory
-                    int index = joined.IndexOf('>');
-                    string preOperator = joined.Substring(0, index - 1);
-                    string postOperator = joined.Substring(index + 1);
-                    Console.WriteLine(preOperator);
-                    Console.WriteLine(postOperator);
-                    File.WriteAllText(postOperator.Trim(), preOperator.Trim());
+                    return;
                 }
 
-                if (!string.IsNullOrEmpty(returnedMessage))
+                if (stdoutRedirectPath is not null)
                 {
-                    Console.WriteLine(returnedMessage);
+                    File.WriteAllText(stdoutRedirectPath, returnedMessage + Environment.NewLine);
+                    return;
                 }
+
+                Console.WriteLine(returnedMessage);
 
             }
             catch (Exception ex)
@@ -76,19 +75,65 @@ namespace CodeCrafters.Shell.src
 
         public static void ValidateCommand(string command, List<string> args)
         {
+            var commandArgs = new List<string>(args);
+            string? stdoutRedirectPath = null;
+            ParseStdoutRedirection(commandArgs, out stdoutRedirectPath);
+
             if (ValidCommandList.Contains(command))
             {
-                RunCommand(command, args);
+                RunCommand(command, commandArgs);
                 return;
             }
 
-            if (Commands.ExecuteProgram(command, args))
+            if (Commands.ExecuteProgram(command, commandArgs, out var stdout, out var stderr))
             {
+                if (!string.IsNullOrEmpty(stderr))
+                {
+                    Console.Error.Write(stderr);
+                }
+
+                if (string.IsNullOrEmpty(stdout))
+                {
+                    return;
+                }
+
+                if (stdoutRedirectPath is not null)
+                {
+                    File.WriteAllText(stdoutRedirectPath, stdout);
+                    return;
+                }
+
+                Console.Write(stdout);
                 return;
             }
 
             // 3) Not found
             Console.WriteLine($"{command}: command not found");
+        }
+
+        private static void ParseStdoutRedirection(List<string> args, out string? stdoutRedirectPath)
+        {
+            stdoutRedirectPath = null;
+
+            for (int i = 0; i < args.Count; i++)
+            {
+                if (args[i] != ">" && args[i] != "1>")
+                {
+                    continue;
+                }
+
+                if (i + 1 >= args.Count)
+                {
+                    Console.Error.WriteLine("redirection: missing filename");
+                    args.RemoveAt(i);
+                    return;
+                }
+
+                stdoutRedirectPath = args[i + 1].Trim();
+                args.RemoveAt(i + 1);
+                args.RemoveAt(i);
+                return;
+            }
         }
 
         public static List<string> HasQuotes(string commandArgs)
