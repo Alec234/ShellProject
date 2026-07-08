@@ -57,8 +57,9 @@ namespace CodeCrafters.Shell.src
                     int index = joined.IndexOf('>');
                     string preOperator = joined.Substring(0, index - 1);
                     string postOperator = joined.Substring(index + 1);
-
-                    File.WriteAllText(postOperator, preOperator);
+                    Console.WriteLine(preOperator);
+                    Console.WriteLine(postOperator);
+                    File.WriteAllText(postOperator.Trim(), preOperator.Trim());
                 }
 
                 if (!string.IsNullOrEmpty(returnedMessage))
