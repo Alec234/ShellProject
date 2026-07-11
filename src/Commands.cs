@@ -62,11 +62,8 @@ namespace CodeCrafters.Shell.src
             return $"{commandArgs}: not found";
         }
 
-        public static bool ExecuteProgram(string command, List<string> commandArgs, out string stdout, out string stderr)
+        public static bool ExecuteProgram(string command, List<string> commandArgs)
         {
-            stdout = string.Empty;
-            stderr = string.Empty;
-
             try
             {
                 //make sure the executable exists in PATH
@@ -96,10 +93,21 @@ namespace CodeCrafters.Shell.src
                     using (Process process = Process.Start(startInfo))
                     {
 
-                        stdout = process.StandardOutput.ReadToEnd();
-                        stderr = process.StandardError.ReadToEnd();
+                        string stdout = process.StandardOutput.ReadToEnd();
+                        string stderr = process.StandardError.ReadToEnd();
 
                         process.WaitForExit(); // Pauses your C# code until the program closes
+                        //return 1 if the process was successful
+                        if (!string.IsNullOrEmpty(stdout))
+                        {
+                            Console.Write(stdout);
+                        }
+
+                        if (!string.IsNullOrEmpty(stderr))
+                        {
+                            Console.Error.Write(stderr);
+                        }
+
                         return process.ExitCode == 0;
                     }
                 }
@@ -108,8 +116,6 @@ namespace CodeCrafters.Shell.src
             catch (Exception ex)
             {
                 Console.WriteLine(ex.ToString());
-                stdout = string.Empty;
-                stderr = string.Empty;
                 return false;
             }
 
